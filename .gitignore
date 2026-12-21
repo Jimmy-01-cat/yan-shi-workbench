@@ -1,0 +1,45 @@
+# ===== 依赖与构建产物（可重新生成）=====
+node_modules/
+android/.gradle/
+android/build/
+android/app/build/
+android/app/src/main/assets/public/
+android/local.properties
+android/captures/
+*.apk
+*.aab
+*.ap_
+*.dex
+*.class
+*.jar
+
+# ===== 本地 SDK / 工具 / 缓存（非项目主体）=====
+android-sdk/
+tooldownloads/
+test-compress/
+github_resources/
+*.log
+*.pyc
+__pycache__/
+.DS_Store
+Thumbs.db
+
+# ===== 日志与临时检查产物 =====
+check_dist.json
+app-icon-preview.png
+scripts/*.log
+scripts/*_log.txt
+scripts/dedup_report.json
+
+# ===== 大体积视频（内嵌资源，单独分发，不进源码库）=====
+www/data/video/
+
+# ===== 签名密钥（安全！如需自行构建请本地放置同名文件）=====
+android/app/*.jks
+*.jks
+*.keystore
+
+# ===== 编辑器/系统 =====
+.vscode/
+.idea/
+*.swp

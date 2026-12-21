@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">研师工作台</string>
+    <string name="title_activity_main">研师工作台</string>
+    <string name="package_name">com.yanshi.workbench</string>
+    <string name="custom_url_scheme">com.yanshi.workbench</string>
+</resources>

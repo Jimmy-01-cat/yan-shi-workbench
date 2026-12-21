@@ -1,0 +1,15 @@
+{
+  "appId": "com.yanshi.workbench",
+  "appName": "研师工作台",
+  "webDir": "www",
+  "loggingBehavior": "none",
+  "android": {
+    "allowMixedContent": false
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchAutoHide": true,
+      "backgroundColor": "#4f46e5"
+    }
+  }
+}

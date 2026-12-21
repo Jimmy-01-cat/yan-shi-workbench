@@ -1,0 +1,16 @@
+﻿OCR priority targets: 14 pages: 263
+OCR pdf110 15年上-高中信息技术-真题及答案解析 pages=14 chars=10431 elapsed=27s
+OCR pdf111 16年上-高中信息技术-真题及答案解析 pages=16 chars=11581 elapsed=53s
+OCR pdf112 16年下-19年上-高中信息技术-真题及答案解析 pages=60 chars=35717 elapsed=148s
+OCR pdf113 19年下-高中信息技术-真题及答案解析 pages=13 chars=10795 elapsed=174s
+OCR pdf114 20年下-高中信息技术-真题及答案解析 pages=16 chars=12080 elapsed=209s
+OCR pdf115 21年下-高中信息技术真题-答案 pages=5 chars=5055 elapsed=225s
+OCR pdf116 21年下-高中信息技术真题-题本 pages=7 chars=5369 elapsed=246s
+OCR pdf117 22年上-高中信息技术-真题及答案解析 pages=14 chars=11863 elapsed=272s
+OCR pdf118 23年上-高中信息技术-教师资格证笔试真题 pages=7 chars=3820 elapsed=282s
+OCR pdf119 23年上-高中信息技术-答案解析 pages=1 chars=3041 elapsed=293s
+OCR pdf120 24年上-高中信息技术真题-答案解析 pages=5 chars=5252 elapsed=309s
+OCR pdf121 24年上-高中信息技术真题-题本 pages=7 chars=4351 elapsed=324s
+OCR pdf122 思维导图（信息技术） pages=13 chars=3863 elapsed=337s
+OCR pdf124 高中-信息技术学科知识与教学能力 pages=50 chars=26180 elapsed=449s
+OCR DONE documents: 14 seconds: 449

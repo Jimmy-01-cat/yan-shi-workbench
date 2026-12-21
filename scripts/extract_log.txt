@@ -1,0 +1,19 @@
+﻿PDF count: 285
+25/285 chars=91469 elapsed=5s
+MuPDF error: syntax error: cannot find ExtGState resource 'GS2'
+
+50/285 chars=201249 elapsed=8s
+75/285 chars=522070 elapsed=12s
+100/285 chars=1273808 elapsed=19s
+125/285 chars=1816083 elapsed=26s
+MuPDF error: syntax error: cannot find ExtGState resource 'GS5'
+
+150/285 chars=2152024 elapsed=32s
+175/285 chars=2542043 elapsed=37s
+200/285 chars=2938159 elapsed=40s
+225/285 chars=2990106 elapsed=43s
+250/285 chars=3405000 elapsed=56s
+275/285 chars=3685798 elapsed=62s
+DONE 314 items, text chars: 3854567 seconds: 64
+scanned/image PDFs: 224 their GB: 2.07
+text bytes total MB: 9.15
