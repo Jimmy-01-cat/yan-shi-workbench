@@ -45,3 +45,8 @@ android/keystore.properties
 .vscode/
 .idea/
 *.swp
+
+# ===== 本地视频产物与上传临时目录（不随仓库分发）=====
+video-pack/
+upload_tmp/
+upload_videos*.log

@@ -1,6 +1,7 @@
-/* 视频按需获取：IndexedDB 本地缓存 + 单节下载 + 从手机文件导入（零流量） */
+/* 视频在线播放 + 可选本地缓存：默认指向 GitHub Release 视频源，联网即可开箱播放；已看过的可缓存离线 */
 (function(){
   'use strict';
+  var DEFAULT_BASE='https://github.com/Jimmy-01-cat/yan-shi-workbench/releases/download/video-pack-v1';
   var DB='yanshi-video-cache', STORE='videos', db=null;
   function open(){
     if(db) return Promise.resolve(db);
@@ -41,7 +42,13 @@
         });
       });
     },
-    baseUrl:function(v){ return v===undefined ? (localStorage.getItem('yanshi-video-base')||'') : (localStorage.setItem('yanshi-video-base',v||''),v); },
+    /* 默认视频源（GitHub Release）；用户可在设置里覆盖，清空后回到默认 */
+    defaultBase:function(){ return DEFAULT_BASE; },
+    baseUrl:function(v){
+      if(v===undefined) return (localStorage.getItem('yanshi-video-base')||DEFAULT_BASE);
+      localStorage.setItem('yanshi-video-base', v||'');
+      return v||DEFAULT_BASE;
+    },
     /* 流式下载单节视频，支持进度回调，不一次性占满内存 */
     download:function(id,url,onProgress){
       return fetch(url).then(function(r){

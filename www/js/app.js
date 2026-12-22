@@ -180,7 +180,7 @@
       '<button class="module m-emerald" data-go="cards"><span class="m-ico">▮</span><div><b>背诵卡片</b><small>遮住自测 · 记忆曲线</small></div></button>'+
       '<button class="module m-cyan" data-go="tools"><span class="m-ico">⏱</span><div><b>效率工具</b><small>番茄钟 · 模考计时</small></div></button>'+
       '<button class="module m-rose" data-go="me"><span class="m-ico">◉</span><div><b>成绩与备份</b><small>模考 · 数据导出</small></div></button>'+
-      '<button class="module m-cyan" data-go="videoMgr"><span class="m-ico">▶</span><div><b>视频课程</b><small>'+(window.__VIDEO_BUNDLED__?'29节内置':'按需获取 · 离线缓存')+'</small></div></button>'+
+      '<button class="module m-cyan" data-go="videoMgr"><span class="m-ico">▶</span><div><b>视频课程</b><small>29节 · 在线播放 · 可缓存</small></div></button>'+
     '</div>';
 
     html += '<div class="section-title"><h3>学习概览</h3></div>';
@@ -561,7 +561,7 @@
     html+='</div>';
     html+='<button class="btn block" id="startReview" '+(dueIds.length?'':'disabled')+'>'+(dueIds.length?'开始今日复习（'+dueIds.length+' 题）':'今日复习已清空 ✓')+'</button>';
     html+='<button class="btn ghost block" id="goCards" style="margin-top:10px">▮ 背诵卡片模式 ›</button>'+
-      '<button class="btn ghost block" id="goVideoMgr" style="margin-top:10px">▶ 视频按需获取 · 离线缓存 ›</button>';
+      '<button class="btn ghost block" id="goVideoMgr" style="margin-top:10px">▶ 视频课程 · 在线播放 ›</button>';
     main.innerHTML=html;
     var sr=$('#startReview'); if(sr) sr.onclick=function(){ reviewQueue=dueIds.slice(); reviewIdx=0; reviewSub=false; render(); };
     $('#goCards').onclick=function(){ currentTab='cards'; render(); };
@@ -765,37 +765,25 @@
     }).join('')+'</div>';
   }
   function resolveVideo(r){
-    // 1) 本地缓存优先；2) 内置全量版视频；3) 用户配置的视频库地址
+    // 1) 本地缓存（离线可看）优先；2) 内置视频（如有）；3) 在线视频源（默认 GitHub Release，可在设置中替换）
     var base=window.VideoStore.baseUrl();
     var fname=r.videoFile.split('/').pop();
-    var vurl=base?(base.replace(/\/$/,'')+'/data/video/'+fname):('data/video/'+fname);
-    function probeBundled(){
-      if(window.__VIDEO_BUNDLED__===true) return Promise.resolve(true);
-      if(window.__VIDEO_BUNDLED__===false && window.__VIDEO_PROBED__) return Promise.resolve(false);
-      return new Promise(function(resolve){
-        try{
-          var x=new XMLHttpRequest();
-          x.open('HEAD', 'data/video/'+fname, true);
-          x.onload=function(){ var ok=(x.status===200||x.status===206||x.status===0); window.__VIDEO_BUNDLED__=ok; window.__VIDEO_PROBED__=true; resolve(ok); };
-          x.onerror=function(){ window.__VIDEO_BUNDLED__=false; window.__VIDEO_PROBED__=true; resolve(false); };
-          x.send(null);
-        }catch(e){ window.__VIDEO_BUNDLED__=false; window.__VIDEO_PROBED__=true; resolve(false); }
-      });
-    }
+    var vurl=base?(base.replace(/\/$/,'')+'/'+fname):'';
     return window.VideoStore.get(r.id).then(function(blob){
       if(blob) return {url:window.VideoStore.objectUrl(r.id,blob),local:true};
-      if(base) return {url:vurl,local:false};
-      return probeBundled().then(function(ok){ return {url:ok?('data/video/'+fname):'',local:false}; });
-    }).catch(function(){ return {url:base?vurl:'',local:false}; });
+      if(vurl) return {url:vurl,local:false};
+      return {url:'data/video/'+fname,local:false};
+    }).catch(function(){ return {url:vurl||('data/video/'+fname),local:false}; });
   }
   function showVideoManager(){
     var M=DL.manifest().filter(function(r){return r.type==='video';});
     var cached={};
-    var html='<div class="hero" style="margin-bottom:14px"><div class="hero-top"><div><h2>▶ 视频按需获取</h2><p>轻量版默认不含视频，联网点播或导入本地文件，零流量也能看</p></div></div></div>';
-    html+='<div class="card"><div class="row"><b>视频服务器地址（可选）</b><span class="muted" id="vmSize"></span></div>'+
-      '<p class="muted" style="line-height:1.6;margin:6px 0 8px">填入放有 <code>data/video/</code> 文件夹的网址（如你自己的网盘直链/局域网服务器/Nginx），即可逐节点播或离线缓存；留空则从手机文件或内置视频读取。</p>'+
-      '<input id="vmBase" placeholder="https://example.com/videos 或 http://192.168.1.5:8080" value="'+esc(window.VideoStore.baseUrl())+'">'+
+    var html='<div class="hero" style="margin-bottom:14px"><div class="hero-top"><div><h2>▶ 视频课程</h2><p>29 节课程在线播放，联网即看；看过的可下载缓存，断网也能继续</p></div></div></div>';
+    html+='<div class="card"><div class="row"><b>视频源地址（可选）</b><span class="muted" id="vmSize"></span></div>'+
+      '<p class="muted" style="line-height:1.6;margin:6px 0 8px">默认使用内置在线视频源，联网即可直接播放；也可以换成自己的视频地址（放有 mp4 的目录），或从手机导入视频离线观看。清空地址后保存可恢复默认源。</p>'+
+      '<input id="vmBase" placeholder="'+esc(window.VideoStore.defaultBase())+'" value="'+esc(window.VideoStore.baseUrl())+'">'+
       '<div class="btn-row" style="margin-top:8px"><button class="btn sm" id="vmSaveBase">保存地址</button>'+
+      '<button class="btn ghost sm" id="vmResetBase">恢复默认</button>'+
       '<button class="btn ghost sm" id="vmClearCache">清空已缓存视频</button></div></div>';
     html+='<div class="card"><b>本地缓存</b><div id="vmCached" class="muted" style="margin-top:6px">正在读取…</div></div>';
     html+='<div class="section-title"><h3>全部课程（'+M.length+' 节）</h3><span class="muted">约 '+M.reduce(function(s,r){return s+(r.duration||0);},0)/3600+' 小时</span></div>';
@@ -814,6 +802,7 @@
       $$('[data-status]',main).forEach(function(el){ if(cached[el.dataset.status]){ el.textContent='✓已缓存'; el.className='tag done'; } });
     });
     $('#vmSaveBase').onclick=function(){ window.VideoStore.baseUrl($('#vmBase').value.trim()); toast('视频地址已保存'); render(); };
+    $('#vmResetBase').onclick=function(){ window.VideoStore.baseUrl(''); toast('已恢复默认视频源'); render(); };
     $('#vmClearCache').onclick=function(){
       if(!confirm('确定清空所有本地已缓存视频？释放手机空间')) return;
       window.VideoStore.keys().then(function(keys){ return Promise.all(keys.map(function(k){return window.VideoStore.remove(k);})); })
@@ -828,7 +817,7 @@
     function paint(blob){
       var url=r.videoFile.split('/').pop();
       var base=window.VideoStore.baseUrl();
-      var remoteUrl=base?(base.replace(/\/$/,'')+'/data/video/'+url):'';
+      var remoteUrl=base?(base.replace(/\/$/,'')+'/'+url):'';
       openModal('<h3>'+esc(r.name)+' <span class="close" id="mClose">×</span></h3>'+
         '<p class="muted" style="margin:-6px 0 10px">'+Math.round(r.bytes/1048576)+'MB · 约'+Math.round((r.duration||0)/60)+'分钟 · '+(blob?'✓ 已离线缓存':'未缓存')+'</p>'+
         '<div id="vdProgress" class="progress" hidden><i style="width:0%"></i></div>'+
@@ -873,15 +862,15 @@
     var r=getResource(id); if(!r) return;
     if(r.type==='video'){
       resolveVideo(r).then(function(v){
-        if(!v.local && (!v.url || v.url.indexOf('data/video/')===0 && !window.VideoStore.baseUrl() && !window.__VIDEO_BUNDLED__)){
-          toast('暂无内置视频，请先导入或设置视频地址'); showVideoManager(); return;
+        if(!v.local && !v.url){
+          toast('暂无可用视频源，请检查网络或设置视频地址'); showVideoManager(); return;
         }
         var vf=v.url;
       var dur=r.duration?(' · 约'+Math.round(r.duration/60)+'分钟'):'';
       var prog=(state.videoProgress||{})[r.id]||{};
       var speeds=[0.75,1,1.25,1.5,1.75,2,2.5,3], curSpeed=prog.speed||state.settings.speed||1;
       openModal('<h3>'+esc(r.name)+' <span class="close" id="mClose">×</span></h3>'+
-        '<p class="muted" style="margin:-6px 0 10px">'+(v.local?'本地缓存视频':(window.__VIDEO_BUNDLED__?'内置视频':'在线视频'))+dur+' · '+Math.round(r.bytes/1048576)+'MB · 自动记忆进度</p>'+
+        '<p class="muted" style="margin:-6px 0 10px">'+(v.local?'本地缓存视频':'在线视频')+dur+' · '+Math.round(r.bytes/1048576)+'MB · 自动记忆进度</p>'+
         '<div class="player-wrap"><video id="resVideo" controls playsinline preload="metadata" style="max-height:50vh" src="'+esc(vf)+'"></video></div>'+
         '<div class="player-panel"><div class="speed-row"><span class="sp-label">播放倍速</span>'+
         speeds.map(function(sp){return '<button class="speed-btn '+(sp===curSpeed?'on':'')+'" data-speed="'+sp+'">'+sp+'×</button>';}).join('')+'</div>'+
@@ -1277,7 +1266,7 @@
       {go:'me',ico:'◉',name:'成绩与备份',sub:'模考·设置'},
       {go:'cards',ico:'▮',name:'背诵卡片',sub:'自测记忆'},
       {go:'review',ico:'⟳',name:'间隔复习',sub:'今日待复习'},
-      {go:'videoMgr',ico:'▶',name:'视频按需获取',sub:'导入/缓存'},
+      {go:'videoMgr',ico:'▶',name:'视频课程',sub:'在线播放/缓存'},
       {act:'import',ico:'＋',name:'导入题目',sub:'JSON/TXT'}
     ];
     var html='<div class="section-title"><h3>更多功能</h3></div><div class="more-grid">'+
@@ -1366,7 +1355,7 @@
       '<div class="btn-row"><button class="btn emerald sm" id="exportData">导出备份</button><button class="btn ghost sm" id="importData">恢复备份</button></div>'+
       '<input type="file" id="backupFile" accept=".json" hidden></div>';
     html+='<button class="btn block danger" id="resetAll">清空所有数据</button>';
-    html+='<div class="muted" style="text-align:center;margin-top:16px">研师工作台 v3.0 · '+(window.__VIDEO_BUNDLED__?'全量版（含内置视频）':'轻量版（视频按需获取）')+' · 数据保存在本机</div>';
+    html+='<div class="muted" style="text-align:center;margin-top:16px">研师工作台 v3.1 · 视频在线播放 · 数据保存在本机</div>';
     main.innerHTML=html;
 
     $('#addScore').onclick=function(){
@@ -1433,18 +1422,6 @@
   S.save();
   render(); // 秒开骨架
 
-  // 首屏时探测内置视频，决定标签显示（全量版/轻量版）
-  (function(){
-    var first=DL.manifest().filter(function(r){return r.type==='video';})[0];
-    if(!first||!first.videoFile) return;
-    try{
-      var x=new XMLHttpRequest();
-      x.open('HEAD','data/video/'+first.videoFile.split('/').pop(),true);
-      x.onload=function(){ window.__VIDEO_BUNDLED__=(x.status===200||x.status===206||x.status===0); window.__VIDEO_PROBED__=true; if(currentTab==='home'||currentTab==='me') render(); };
-      x.onerror=function(){ window.__VIDEO_BUNDLED__=false; window.__VIDEO_PROBED__=true; };
-      x.send(null);
-    }catch(e){}
-  })();
   DL.ready(function(){ dataReady=true; render(); });
   setTimeout(function(){ if(!dataReady){ dataReady=true; render(); } },4000);
 
