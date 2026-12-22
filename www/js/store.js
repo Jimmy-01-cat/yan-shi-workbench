@@ -18,7 +18,10 @@
     scores: null,    // 各科目成绩记录
     settings: { dailyGoal: 20, theme: 'light', speed: 1.0, pomoMinutes: 25 },
     pomoLog: {},     // { 'YYYY-MM-DD': 完成的番茄数 }
-    quizProgress: null // 断点续练快照
+    quizProgress: null, // 断点续练快照
+    srs: {},         // { [questionId]: { due, interval, reps, lapses, ease } } 间隔重复
+    videoNotes: [],  // { id, resId, time, text, created } 视频时间戳笔记
+    examPapers: []   // 模考历史记录
   };
 
   function load(){
