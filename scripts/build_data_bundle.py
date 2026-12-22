@@ -1,7 +1,8 @@
 import os, json, base64, gzip
 
-DATA = r'D:\teach-inter\www\data'
-OUT = r'D:\teach-inter\www\js\resources.js'
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+DATA = os.path.join(ROOT, 'www', 'data')
+OUT = os.path.join(ROOT, 'www', 'js', 'resources.js')
 manifest = json.load(open(os.path.join(DATA, 'manifest.json'), encoding='utf-8'))
 
 texts = {}

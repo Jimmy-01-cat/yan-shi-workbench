@@ -36,6 +36,7 @@ www/data/video/
 
 # ===== 签名密钥（安全！如需自行构建请本地放置同名文件）=====
 android/app/*.jks
+android/keystore.properties
 *.jks
 *.keystore
 
