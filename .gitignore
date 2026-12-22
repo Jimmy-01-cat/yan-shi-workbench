@@ -33,6 +33,7 @@ scripts/dedup_report.json
 
 # ===== 大体积视频（内嵌资源，单独分发，不进源码库）=====
 www/data/video/
+www-lite/data/video/
 
 # ===== 签名密钥（安全！如需自行构建请本地放置同名文件）=====
 android/app/*.jks

@@ -1,0 +1,959 @@
+408背诵手册·DS算法
+
+【章节目录】
+· C内容拓展
+· C++内容拓展
+· 数组类算法
+· 链表类算法
+· 栈
+· 树
+· 图
+· 查找
+· 排序
+· CO
+· OS
+· DS
+· NC
+
+# DS算法复习
+
+## C内容拓展
+
+### 容器模板
+
+#### 栈
+
+```c
+#include<stdio.h>
+#include<stdlib.h>
+#include<malloc.h>
+
+
+typedef struct node {
+	char val;
+	struct noexcept *next;
+}node;
+
+typedef struct stack {
+	node* top;
+}stack;
+
+stack Initstack() {
+	stack st;
+	st.top = NULL;
+	return st;
+}
+int isEmpty(stack *st) {
+	return st->top == NULL;
+}
+void push(stack *st, char e) {
+	node *n = malloc(sizeof(node));
+	n->val = e;
+	n->next = st->top;
+	st->top = n;
+}
+void pop(stack *st) {
+	if (isEmpty(st)) return;
+	st->top = st->top->next;
+}
+char top(stack *st) {
+	return st->top->val;
+}
+// void look(stack *st){
+// 	node * q = st->top;
+// 	while(q){
+// 		printf("%c ", q->val);
+// 		q = q->next;
+// 	}
+// 	printf("\n");
+// }
+int main() {
+	stack st = Initstack();
+	push(&st,'s');
+	push(&st,'a');
+	pop(&st);
+	push(&st,'b');
+	look(&st);
+	
+	return 0;
+}
+
+```
+
+
+
+### ACM模板
+
+#### 1. 多⾏输⼊，每⾏两个整数
+
+```c
+#include <stdio.h>
+int main(){
+    int a,b;
+    while(scanf("%d %d",&a, &b) != EOF)
+        printf("%d\n",a+b);
+	return 0;
+}
+```
+
+
+
+## C++内容拓展
+
+### ACM模板
+
+#### 1. 多⾏输⼊，每⾏两个整数
+
+```cpp
+#include<iostream> 
+using namespace std; int main() {
+	  int a, b;
+	  while (cin >> a >> b) {
+      // doing...
+    }
+}
+```
+
+#### 2. 多组数据，每组第⼀⾏为n, 之后输⼊n⾏两个整数
+
+如果是单组数据仅需把最外层while去掉即可
+
+```cpp
+#include<iostream>
+using namespace std;
+int main() {
+	int n, a, b;
+	while (cin >> n) {
+		while (n--) {
+			cin >> a >> b;
+			cout << a + b << endl;
+		}
+	}
+
+}
+```
+
+#### 3. 若⼲⾏输⼊，每⾏输⼊两个整数，遇到特定条件终⽌
+
+```cpp
+#include<iostream>
+using namespace std;
+int main() {
+	int a, b;
+	while (cin >> a >> b) {
+		if (终止条件) break;
+		// doing...
+	}
+
+}
+```
+
+#### 4. 若⼲⾏输⼊，特定条件终⽌，每⾏第⼀个数为N，表示本⾏后⾯ 有N个数
+
+```cpp
+#include<iostream>
+using namespace std;
+int main() {
+	int n;
+	while (cin >> n) {
+		if (终止条件) break;
+		while (n--) {
+			// doing...
+		}
+		cout << sum << endl;
+	}
+}
+```
+
+#### 7. 多组测试样例，每组输⼊数据为字符串，字符⽤空格分隔,输出 为⼩数点后两位
+
+```cpp
+#include <iostream>
+using namespace std;
+int main() {
+	string s;
+	while (getline(cin, s)) { // 接受一整行字符串
+		for (int i = 0; i < s.size(); i++) {
+			// 遍历字符串
+		}
+	}
+
+}
+```
+
+
+
+## 数组类算法
+
+### 数组常用操作
+
+#### 数组翻转
+
+```c
+//翻转数组A中下标[L,R]区间内的元素
+void Reverse(int A[], int L, int R) {
+    int m = (L + R) / 2;           			//将数组从中间分开
+    int t;                          		//交换元素用的临时变量
+    for (int i = 0; i <= m - L; ++i) {  //从头到尾逐一交换元素
+        t = A[L + i];
+        A[L + i] = A[R - i];
+        A[R - i] = t;
+    }
+}
+```
+
+#### 删除数组中值为x的所有元素
+
+```c
+/*
+算法思想：用k记录=x的元素个数，边扫描边统计k，并将不等于x的元素前移k个位置
+*/
+//删除数组中值为x的元素,n为表长
+void DeleteX(int A[], int x, int n) {
+    int k = 0;     //k用于统计值=x的元素数量
+    for (int i = 0; i < n; ++i) {
+        if (A[i] == x) k++;
+        else A[i - k] = A[i];
+    }
+}
+```
+
+
+
+## 链表类算法
+
+### 基础操作
+
+#### 链表遍历
+
+```c
+void visitLink(Link S) {
+    Link p = S;
+    while (p) {
+        printf("%d ", p->data);
+        p = p->next;
+    }
+    printf("\n");
+}
+```
+
+#### 长度未知的链表找中间结点（快慢指针）
+
+```c++
+void findMid(List L){
+    List p = L, q = L;
+    while(q->next){
+        p = p->next; //p走一步
+        q = q->next; //q走两步
+        if (q->next) q = q->next;
+    }
+    //最后循环结束时，p所指的位置即为中间位置（向下取整）
+}
+```
+
+
+
+#### 原地逆置链表（头插法）
+
+```c
+void ZeroReverse(LNode *L) {
+    LNode *p = L, *q = L->next, *r;
+    //p指向逆置首元素
+    //q作为摘取遍历指针
+    //r暂存
+    p->next = NULL;
+    while (q) {
+        r = q->next;
+        q->next = p->next;
+        p->next = q;
+        q = r;			//向后继续移动指针
+    }
+}
+```
+
+#### 合并两个有序链表（尾插）
+
+```c++
+void MergeList(List &A, List &B) {
+    List r = A; //取A的头结点作为最终结果的链头,r为尾插法辅助结点
+    List a = A->next, b = B->next; //a,b分别指向AB的首元素
+    while (a && b) {   //每次摘取a、b中值更小的结点链接到r之后
+        if (a->data <= b->data) {
+            r->next = a;
+            r = a;
+            a = a->next;
+        } else {
+            r->next = b;
+            r = b;
+            b = b->next;
+        }
+    }
+    if (a) r->next = a; //链接剩余结点
+    if (b) r->next = b;
+    free(B);            //释放B的头结点
+}
+```
+
+
+
+## 栈
+
+### 顺序栈
+
+#### 定义
+
+```c
+typedef struct SqStack {   
+    int data[MAXSIZE];
+    int top;
+} SqStack;
+//top指向下一个待存放元素
+```
+
+#### 初始化
+
+```c++
+void InitStack(&SqStack S) {
+    S.top = 0;
+    for (int i = 0; i < MAXSIZE; ++i) S.data[i] = 0;
+}
+```
+
+#### 入栈
+
+```c++
+void Push(SqStack &S, int e) {
+    if (S.top == MAXSIZE) return;   //栈满
+    S.data[S.top++] = e;
+}
+```
+
+#### 出栈
+
+```c++
+void Pop(SqStack &S, int &e) {
+    if (S.top == 0) return;   //栈空
+    e = S.data[--S.top];
+}
+```
+
+### 链栈（无头结点）
+
+#### 定义
+
+```c
+typedef struct StackNode {
+    int data;
+    struct StackNode *next;
+}StackNode, *LStack;
+```
+
+#### 初始化
+
+```c
+void InitLinkStack(LStack &S) {
+    S = NULL;
+}
+```
+
+#### 入栈
+
+```c
+void PushL(LStack &S, int e) {
+    LStack s = (LStack) malloc(sizeof(StackNode));
+    s->data = e;
+    s->next = S;
+    S = s;    //头插
+}
+```
+
+#### 出栈
+
+```c
+void PopL(LStack &S, int &e) {
+    if (!S) return;     //栈空
+    LStack p = S->next;
+    e = S->data;
+    free(S);
+    S = p;
+}
+```
+
+
+
+##  树
+
+### 数的存储
+
+#### 二叉链表定义
+
+```c
+typedef struct BTNode {
+    int data;
+    struct BTNode *lchild, *rchild;
+} BTNode;
+```
+
+#### 双亲表示法
+
+<img src="./408冲刺背诵手册.assets/image-20221026095603887.png" alt="image-20221026095603887" style="zoom:40%;" />
+
+```c
+#define MAX_SIZE 100
+typedef struct PTNode {
+    int parent;
+    int data;
+} PTNode;
+typedef struct {
+    PTNode nodes[MAX_SIZE];
+    int n;          //结点数量
+} PTree;
+```
+
+#### 孩子表示法
+
+<img src="./408冲刺背诵手册.assets/image-20221026101048727.png" alt="image-20221026101048727" style="zoom:40%;" />
+
+<img src="./408冲刺背诵手册.assets/image-20231018213847761.png" alt="image-20231018213847761" style="width:70%;" />
+
+<img src="./408冲刺背诵手册.assets/image-20231018214022338.png" alt="image-20231018214022338" style="width:70%;" />
+
+```c
+#define MAX_SIZE 100
+typedef struct CHNode {
+    int index;      //该结点的数组下标
+    struct CHNode *next;
+} CHNode;
+typedef struct TreeNode{
+  	char data;			//结点内容
+  	CHNode *firstchild;	//指向第一个孩子
+}TreeNode;
+
+//一下这一段也可以直接用TreeNode tree[n];来创建
+typedef struct {
+    TreeNode child[MAX_SIZE];
+    int n;          //结点数
+} CHTree;
+```
+
+
+
+#### 孩子兄弟表示法
+
+```c
+typedef struct CSNode {
+    int data;
+    struct CSNode *firstchild, *nextbro;
+} CSNode;
+```
+
+### 树的遍历
+
+#### 二叉树的遍历（顺序存储）
+
+```c++
+typedef struct node{
+    int data[MAX];  // 数组
+    int num;    //实际占用数组元素个数
+}SqBiTNode;
+
+bool MidOrder(SqBiTNode *T, int i){ // i表示顺序存储中的数组下标 返回类型自定
+    MidOrder(T, 2*i+1);
+    // 每次递归要做的事
+    MidOrder(T, 2*i+2);
+}
+```
+
+#### 二叉树的遍历（链式存储）
+
+```c++
+typedef struct node{
+    int data;  // 结点
+    struct node *lchild, *rchild; //左右孩子
+}LinkBiTNode;
+
+int MidOrder(LindBiTNode *T){  //返回类型自定
+    if (!T) return xx;
+    MidOrder(T->lchild);
+    //每次递归要做的事情
+    MidOrder(T->rchild);
+    return xx;
+}
+```
+
+#### 二叉树的层次遍历（不分层）（链式存储）
+
+```c
+typedef struct BiTNode{
+    int data;
+    struct BiTNode *lchild,*rchild; 
+}BiTNode,*BiTree;
+
+void LevelOrder(BiTree T) {
+    if (!T) return;
+    Queue Q;
+    BiTree x;
+    InitQueue(Q);
+    EnQueue(Q, T); //根节点入队
+    while (!IsEmpty(Q)) {
+        DeQueue(Q, x);  //取一个节点出队
+        visit(x); //访问该节点
+        if (x->lchild)
+            EnQueue(Q, x->lchild); //左孩子入队
+        if (x->rchild)
+            EnQueue(Q, x->rchild); //右孩子入队
+    }
+}
+```
+
+#### 二叉树层次遍历（分层）（BFS标准模板）
+
+```c++
+/**
+ * Definition for a binary tree node.
+ * struct TreeNode {
+ *     int val;
+ *     TreeNode *left;
+ *     TreeNode *right;
+ *     TreeNode() : val(0), left(nullptr), right(nullptr) {}
+ *     TreeNode(int x) : val(x), left(nullptr), right(nullptr) {}
+ *     TreeNode(int x, TreeNode *left, TreeNode *right) : val(x), left(left), right(right) {}
+ * };
+ */
+class Solution {
+public:
+    vector<vector<int>> levelOrder(TreeNode* root) {
+        vector<vector<int>> ans;
+        queue<TreeNode*> q;
+        if (!root) return ans;
+        q.push(root);
+        while(!q.empty()){
+            int size = q.size();
+            vector<int> tmp_ans;
+            for (int i = 0; i < size; ++i) {
+                TreeNode* t = q.front();
+                q.pop();
+                tmp_ans.push_back(t->val);
+                if (t->left) q.push(t->left);
+                if (t->right) q.push(t->right);
+            }
+            ans.push_back(tmp_ans);
+        }
+        return ans;
+    }
+};
+```
+
+
+
+#### 求树的高度
+
+```c
+int height=0; //用全局变量记录树的高度 
+void PreOrder (BiTree T, int n){ 
+    if (T == NULL) return; 
+    if(n> height) height=n; //更新树的高度 
+    PreOrder (T->lchild, n + 1); //遍历左子树 
+    PreOrder (T->rchild, n + 1); //遍历右子树 
+}
+void run(BiTree T){
+  	int h = ProOrder(T,1);
+  	cout << h;
+}
+```
+
+#### 求树的宽度
+
+```c
+int width[MAX]; //辅助数组，用于记录每一层的宽度
+
+void PreOrder(BiTree T, int level){
+    if(!T) return;
+    width[level]++;
+    PreOrder(T->lchild, level + 1);
+    PreOrder(T->rchild, level + 1);
+}
+
+int ans(BiTree T){
+    for(int i = 0; i < MAX; ++i) width[i] = 0; //初始化数组
+    PreOrder(T, 0);
+    int maxWidth = 0;
+    for(int i = 0; i < MAX; ++i) {  //找出最大宽度即为树的宽度
+        if (maxWidth < width[i]) 
+            maxWidth = width[i];
+    }
+    return maxWidth;
+}
+```
+
+
+
+#### WPL计算
+
+```c++
+//类型定义：
+typedef struct BTNode{
+    int data;
+    struct BTNode *left,*right;
+}BTNode;
+
+//算法如下：
+int WPL=0;                                //WPL是全局变量
+void Preorder(BTree T, int level){             //当前结点p，深度d
+    if (!T)                           //p是空结点
+        return;
+    if (T->left==null && T->right==null)    //p是叶结点
+        WPL+=d*T->data;
+    Preorder(p->left, level+1);                //递归调用左孩子
+    Preorder(p->right, level+1);                //递归调用右孩子
+}
+void ans(BTNode* T){
+    preorder(T, 0);                        //根结点深度为0
+}
+
+```
+
+
+
+## 图
+
+#### 数据结构定义：邻接矩阵
+
+```c
+#define MaxVertexNum 100    //最大顶点数
+typedef int VertexType;    //顶点内容的类型
+typedef int EdgeType;       //边的权值类型
+typedef struct{
+    VertexType Vex[MaxVertexNum];   //顶点表
+    EdgeType  Edge[MaxVertexNum][MaxVertexNum]; //邻接矩阵
+    int vexnum, arcnum;             //定点数，弧数
+}MGraph;
+
+```
+
+#### 数据结构定义：邻接表
+
+```c
+#define MaxVertexNum 100    //最大顶点数
+typedef int VertexType;    //顶点内容的类型
+typedef int EdgeType;       //边的权值类型
+typedef struct ArcNode {     //边表结点
+    VertexType data;        //顶点信息
+    ArcNode *next;
+} ArcNode;
+typedef struct VNode {      //顶点表结点
+    VertexType data;     //顶点信息
+    ArcNode *first;      //该顶点指向的后一个结点
+} VNode;
+typedef struct {
+    VNode ver[MaxVertexNum];    //邻接表
+    int vexnum, arcnum;          //顶点数与弧数
+};
+
+```
+
+
+
+## 查找
+#### KMP
+
+```c
+void getNext(int *next, char *t, int lent){
+    int i = 0, j = -1;
+    next[0] = -1;
+    while(i < lent - 1){
+        if (j == -1 || t[i] == t[j]){
+            ++i;
+            ++j;
+            next[i] = j;
+        } else{
+            j = next[j];
+        }
+    }
+}
+
+int kmp(char *s, char *t){
+    int lens = len(s), lent = len(t);
+    int next[lent];
+    getNext(next, t, lent);
+    int i = 0, j = 0;
+    while(i < lens && j < lent){
+        if (j == -1 || s[i] == t[j]){
+            i++;
+            j++;
+        } else j = next[j];
+    }
+    if (j == lent) return i - lent;
+    return -1;
+}
+```
+
+
+
+#### 二分查找
+
+```c++
+int BSearch(int A[], int L, int R, int e) {
+    //折半查找：A用于存放数据，e为要查找的元素 LR为边界
+    int m;                              //m用于存放折半位置的元素
+    while (L <= R) {
+        m = (L + R) / 2;                //计算折半值，向下取整
+        if (A[m] < e) L = m + 1;        //继续查找右半部分
+        else if (A[m] > e) R = m - 1;   //继续查找左半部分
+        else return m;                  //找到则直接输出所在位置
+    }
+    return -1;                          //查找失败返回-1
+}
+```
+
+#### 拓扑排序：文字描述
+
+1. 从AVO网中选择一个入度为0的顶点
+2. 删除**该顶点**和所有**以该顶点为起点**的有向边
+3. 重复①和②直至AVO网为空，或AVO中不存在入度为0的点
+
+
+
+## 排序
+
+### 模板整理
+
+#### 快排
+
+```c++
+//单函数快排
+void Qsort(int A[], int L, int R) {    //快速排序，数组A保存数据，LR为边界
+    if (L >= R) return;                //当前区间个数<=1则退出
+    int pivot = A[L], i = L, j = R;
+    //pivot为枢轴元素，i，j为数组下标
+    while (i < j) {                       //以枢轴元素作为基准值划分区间
+        while (i < j && A[j] >= pivot) j--;
+        A[i] = A[j];
+        while (i < j && A[i] <= pivot) i++;
+        A[j] = A[i];
+    }
+    A[j] = pivot;           //将枢轴元素存入正确位置
+    Qsort(A, L, i);         //递归处理左区间
+    Qsort(A, i + 1, R);     //递归处理右区间
+}
+```
+#### 归并排序
+
+```c
+void Merg(int A[], int B[], int L, int M, int R) {
+    //归并子函数，A存放数组，B为辅助数组，M为中间位置，LR为边界
+    int i, j, k;
+    //i、j数组指针分别指向B的左半边和右半边，k指向B数组起始位置
+    for (k = L; k <= R; ++k)      //将所有元素移到B数组中
+        B[k] = A[k];
+    for (i = L, j = M + 1, k = i; i <= M && j <= R; ++k) {
+        //比较左半边和右半边，取较小的元素存回A
+        if (B[i] <= B[j]) A[k] = B[i++];
+        else A[k] = B[j++];
+    }
+    while (i <= M) A[k++] = B[i++];         //将剩余元素移回A[]
+    while (k <= R) A[k++] = B[j++];
+
+}
+
+void MergSort(int A[], int B[], int L, int R) {
+    //归并排序主函数，A存放数据，B为辅助数组，LR为边界
+    if (L < R) {
+        int m = (L + R) / 2;            //从中间划分子序列
+        MergSort(A, B, L, m);           //递归归并左半边
+        MergSort(A, B, m + 1, R);     //递归归并右半边
+        Merg(A, B, L, m, R);            //归并为完整序列
+    }
+}
+```
+
+
+
+# 408专有名词解释
+
+
+## CO
+
+**机器字长：**
+
+> 一台计算机所能够**同时处理**的二进制数据的**位数**
+
+**基准程序：**
+
+> 专门用户评估性能的一组程序
+
+**系列机：**
+
+> 具有基本相同体系结构、相同基本指令系统的不同型号计算机所组成的一个产品系列
+
+**阵列乘法器：**
+
+> 纯硬件实现的乘法电路，相比于传统ALU实现方式，不需要进行多次加法和移位判断，一次运算，**一个时钟周期内**直接出结果。（阵列除法器同理）
+
+**溢出自陷指令：**
+
+> 该指令使得CPU自动查询PSW中符合溢出条件的标志位，当满足溢出条件时，执行自陷中断。
+
+**地址映射表：**
+
+> 地址映射表中存放的是标记阵列（Tag+各种位）
+
+**存储周期：**
+
+> 这里指一个存储体的存储周期，也成“存取周期”，即**从本次访问储体，到能够再次访问该存储体**的时间间隔
+
+**各种寄存器：**
+
+```c
+/*
+指令寄存器
+多路选择器
+移位寄存器：实现乘除功能
+加法器
+标志寄存器
+符号拓展器：用于两个长度不等的机器数运算时，将较短的运算符进行补位
+*/
+```
+
+**磁盘条带化：**
+
+> 把连续的数据分割成相同大小的数据块存到阵列中的不同磁盘中（**提高读写效率，而非安全性**）
+
+**三态门：**
+
+> CPU内部设计中非常重要的一个**“开关”**部件，用于控制某个部件与数据通路间的**连通与断开**
+
+**按序发射，按序完成：**
+
+> 与乱序发射恰恰相反，指令必须按照事先编排好的顺序按序执行与完成，**编译器不得随意调整指令顺序。**
+>
+> 在五段式流水线中表现为：**<u>下一条指令的 IF 必须和上一条指 令的 ID 并行，以免因上一条指令发生冲突而导致下一条指令先执行完。</u>**
+
+**乱序发射：**
+
+> 指的是CPU在指令流水线的**多发技术**（超标量技术）中的一种**功能**，支持该功能的CPU能够允许编译器随意调整指令顺序。
+
+**旁路转发☆：**
+
+> 指的是将数据通路中生成的中间数据直接转发到ALU的输入端。
+
+**动态调度技术：**
+
+> 指通过**<u>乱序发射、乱序完成</u>**等技术来重新编排流水线中指令的执行顺序，从而提高流水线之间的并行程度（**多用于超标量流水线**）
+
+**LSB和MSB 与 大小端存储：**
+
+- LSB（最低有效字节）：表示数据中**权重最小**的字节
+- MSB（最高有效字节）：表示数据中**权重最大**的字节
+- 小端存储：LSB作初始地址
+- 大端存储：MSB作初始地址
+
+**地址复用技术:**
+
+> 地址线**减半**，但是片选线会变为（行通选+列通选）
+>
+> 隐含条件：**DRAM默认使用**，SRAM不适用
+>
+> 因此DRAM采用**两次传址**
+
+**Cache抖动**
+
+>  Cache块频繁换入换出
+
+
+## OS
+
+**并行 & 并发**
+
+> **并行：**一个处理器**<u>在同一时刻</u>**处理多个任务。
+>
+> **并发：**一个处理器**<u>在同一时间间隔内</u>**处理多个任务。
+
+**命令接口**
+
+> - 联机命令接口=**交互式命令接口**
+> - 脱机命令接口=**批处理命令接口**
+
+**记录成组分解技术：**
+
+> 该种技术下单条记录**不可跨越盘块**存储。
+
+**存取控制矩阵（Access Control Matrix）：**
+
+> 功能和**访问控制表**（ACL，Access Control List）类似，ACL是在ACM的基础上删除了一些冗余的信息
+
+**页面抖动/颠簸**
+
+> 刚刚换入的页面又要换出，刚刚换出的页面又要换入（核心原因是因为内存不够）
+
+**MBR（Master Boot Record）：**
+
+> 主引导记录
+
+**共享设备：**
+
+> **一段时间内**允许多个进程同时访问的设备
+
+## DS
+
+
+
+
+
+## NC
+
+**数据服务单元SDU：**
+
+> 用户要传送的数据
+
+**协议控制单元PCI：**
+
+> 控制协议操作的信息
+
+**协议数据单元PDU：**
+
+> 对等层次之间传送的数据单位
+
+**SAP（Service Access Point）:**服务访问点
+
+**ARQ（Automatic Repeat re Quest）：**
+
+> 数据链路层中一种处理帧错误的方法，具体处理方式为：将错误的帧重传
+
+**分波器&合波器：**
+
+> WDM波分多路复用中的设备
+
+**多路复用器：**
+
+**NIC（Network Interface Card）：**
+
+> 又称网络适配器 或 网络接口卡 是计算机与外界局域网通信的接口
+
+**RTO（Retransmission Time-Out）:**  超时重传时间
+
+**带外传送：**
+
+> 一种数据传输方式，通常用于FTP协议控制信息的传送
+
+**累积确认：**
+
+> 滑动窗口协议中的一种确认方式。启用累积确认后，当收到Ack=n的确认帧时，表示对方已经正确接收**seq=n之前的所有帧**
+
+**捎带确认：**
+
+> 滑动窗口协议中的一种确认方式。启用捎带确认后，双方不再单独发送ACK确认帧，而是**将确认信息放在下一个要发送的帧中一并送出。**（累积确认与捎带确认并不冲突）
+
+#### 信道类：
+
+**信道<u>传输</u>速率：**= 信道**发送**速率
+
+**信道<u>传播</u>速率：**= 真正在信道中传输的速度
+
+**调制速率：**= 码元传输的速率
+
+**理想低通信道**：
+
+> 就是信号的所有低频分量，只要其频率不超过某个上限值，都能够不失真地通过此信道。
+>
+> 而频率超过该上限值的所有高频分量都不能通过该信道。**"理想低通"**$\approx$**"无噪声"**

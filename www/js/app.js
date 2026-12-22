@@ -129,7 +129,7 @@
     }
     var fn = { home:renderHome, library:renderLibrary, bank:renderBank, review:renderReview,
                notes:renderNotes, more:renderMore, plan:renderPlan, me:renderMe,
-               tools:renderTools, cards:renderCards }[currentTab];
+               tools:renderTools, cards:renderCards, videoMgr:showVideoManager }[currentTab];
     (fn||renderHome)();
     $$('.tab').forEach(function(b){ b.classList.toggle('active', b.dataset.tab===currentTab); });
     main.scrollTop = 0;
@@ -180,6 +180,7 @@
       '<button class="module m-emerald" data-go="cards"><span class="m-ico">▮</span><div><b>背诵卡片</b><small>遮住自测 · 记忆曲线</small></div></button>'+
       '<button class="module m-cyan" data-go="tools"><span class="m-ico">⏱</span><div><b>效率工具</b><small>番茄钟 · 模考计时</small></div></button>'+
       '<button class="module m-rose" data-go="me"><span class="m-ico">◉</span><div><b>成绩与备份</b><small>模考 · 数据导出</small></div></button>'+
+      '<button class="module m-cyan" data-go="videoMgr"><span class="m-ico">▶</span><div><b>视频课程</b><small>'+(window.__VIDEO_BUNDLED__?'29节内置':'按需获取 · 离线缓存')+'</small></div></button>'+
     '</div>';
 
     html += '<div class="section-title"><h3>学习概览</h3></div>';
@@ -559,10 +560,12 @@
     } else html+='<p class="muted" style="margin:0">去刷题并自评掌握程度后，这里会生成你的记忆曲线和薄弱点。</p>';
     html+='</div>';
     html+='<button class="btn block" id="startReview" '+(dueIds.length?'':'disabled')+'>'+(dueIds.length?'开始今日复习（'+dueIds.length+' 题）':'今日复习已清空 ✓')+'</button>';
-    html+='<button class="btn ghost block" id="goCards" style="margin-top:10px">▮ 背诵卡片模式 ›</button>';
+    html+='<button class="btn ghost block" id="goCards" style="margin-top:10px">▮ 背诵卡片模式 ›</button>'+
+      '<button class="btn ghost block" id="goVideoMgr" style="margin-top:10px">▶ 视频按需获取 · 离线缓存 ›</button>';
     main.innerHTML=html;
     var sr=$('#startReview'); if(sr) sr.onclick=function(){ reviewQueue=dueIds.slice(); reviewIdx=0; reviewSub=false; render(); };
     $('#goCards').onclick=function(){ currentTab='cards'; render(); };
+    $('#goVideoMgr').onclick=function(){ currentTab='videoMgr'; render(); };
   }
   function renderReviewCard(){
     if(reviewIdx>=reviewQueue.length){
@@ -761,15 +764,124 @@
         '<button class="del-q" data-delvn="'+esc(n.id)+'">×</button></div>';
     }).join('')+'</div>';
   }
+  function resolveVideo(r){
+    // 1) 本地缓存优先；2) 内置全量版视频；3) 用户配置的视频库地址
+    var base=window.VideoStore.baseUrl();
+    var fname=r.videoFile.split('/').pop();
+    var vurl=base?(base.replace(/\/$/,'')+'/data/video/'+fname):('data/video/'+fname);
+    function probeBundled(){
+      if(window.__VIDEO_BUNDLED__===true) return Promise.resolve(true);
+      if(window.__VIDEO_BUNDLED__===false && window.__VIDEO_PROBED__) return Promise.resolve(false);
+      return new Promise(function(resolve){
+        try{
+          var x=new XMLHttpRequest();
+          x.open('HEAD', 'data/video/'+fname, true);
+          x.onload=function(){ var ok=(x.status===200||x.status===206||x.status===0); window.__VIDEO_BUNDLED__=ok; window.__VIDEO_PROBED__=true; resolve(ok); };
+          x.onerror=function(){ window.__VIDEO_BUNDLED__=false; window.__VIDEO_PROBED__=true; resolve(false); };
+          x.send(null);
+        }catch(e){ window.__VIDEO_BUNDLED__=false; window.__VIDEO_PROBED__=true; resolve(false); }
+      });
+    }
+    return window.VideoStore.get(r.id).then(function(blob){
+      if(blob) return {url:window.VideoStore.objectUrl(r.id,blob),local:true};
+      if(base) return {url:vurl,local:false};
+      return probeBundled().then(function(ok){ return {url:ok?('data/video/'+fname):'',local:false}; });
+    }).catch(function(){ return {url:base?vurl:'',local:false}; });
+  }
+  function showVideoManager(){
+    var M=DL.manifest().filter(function(r){return r.type==='video';});
+    var cached={};
+    var html='<div class="hero" style="margin-bottom:14px"><div class="hero-top"><div><h2>▶ 视频按需获取</h2><p>轻量版默认不含视频，联网点播或导入本地文件，零流量也能看</p></div></div></div>';
+    html+='<div class="card"><div class="row"><b>视频服务器地址（可选）</b><span class="muted" id="vmSize"></span></div>'+
+      '<p class="muted" style="line-height:1.6;margin:6px 0 8px">填入放有 <code>data/video/</code> 文件夹的网址（如你自己的网盘直链/局域网服务器/Nginx），即可逐节点播或离线缓存；留空则从手机文件或内置视频读取。</p>'+
+      '<input id="vmBase" placeholder="https://example.com/videos 或 http://192.168.1.5:8080" value="'+esc(window.VideoStore.baseUrl())+'">'+
+      '<div class="btn-row" style="margin-top:8px"><button class="btn sm" id="vmSaveBase">保存地址</button>'+
+      '<button class="btn ghost sm" id="vmClearCache">清空已缓存视频</button></div></div>';
+    html+='<div class="card"><b>本地缓存</b><div id="vmCached" class="muted" style="margin-top:6px">正在读取…</div></div>';
+    html+='<div class="section-title"><h3>全部课程（'+M.length+' 节）</h3><span class="muted">约 '+M.reduce(function(s,r){return s+(r.duration||0);},0)/3600+' 小时</span></div>';
+    html+='<div id="vmList">'+M.map(function(r){
+      return '<div class="list-item" data-vid="'+esc(r.id)+'"><div class="li-ico video">▶</div><div class="li-main"><b>'+esc(r.name)+'</b>'+
+        '<small>'+esc(r.subject)+' · '+Math.round(r.bytes/1048576)+'MB · 约'+Math.round((r.duration||0)/60)+'分</small></div>'+
+        '<span class="tag gray" data-status="'+esc(r.id)+'">未获取</span></div>';
+    }).join('')+'</div>';
+    main.innerHTML=html;
+    window.VideoStore.size().then(function(sz){
+      var el=$('#vmSize'); if(el) el.textContent='已缓存 '+(sz/1048576).toFixed(1)+' MB';
+    });
+    window.VideoStore.keys().then(function(keys){
+      cached={}; keys.forEach(function(k){cached[k]=true;});
+      var cEl=$('#vmCached'); if(cEl) cEl.textContent=keys.length?('共 '+keys.length+' 节已离线缓存，可在无网环境下观看'):'尚无离线缓存视频';
+      $$('[data-status]',main).forEach(function(el){ if(cached[el.dataset.status]){ el.textContent='✓已缓存'; el.className='tag done'; } });
+    });
+    $('#vmSaveBase').onclick=function(){ window.VideoStore.baseUrl($('#vmBase').value.trim()); toast('视频地址已保存'); render(); };
+    $('#vmClearCache').onclick=function(){
+      if(!confirm('确定清空所有本地已缓存视频？释放手机空间')) return;
+      window.VideoStore.keys().then(function(keys){ return Promise.all(keys.map(function(k){return window.VideoStore.remove(k);})); })
+        .then(function(){ toast('已清空缓存'); render(); });
+    };
+    $$('[data-vid]',main).forEach(function(el){ el.onclick=function(){ showVideoDetail(el.dataset.vid); }; });
+  }
+  function showVideoDetail(id){
+    var r=getResource(id); if(!r) return;
+    var cached=false;
+    window.VideoStore.get(id).then(function(b){ cached=!!b; paint(b); });
+    function paint(blob){
+      var url=r.videoFile.split('/').pop();
+      var base=window.VideoStore.baseUrl();
+      var remoteUrl=base?(base.replace(/\/$/,'')+'/data/video/'+url):'';
+      openModal('<h3>'+esc(r.name)+' <span class="close" id="mClose">×</span></h3>'+
+        '<p class="muted" style="margin:-6px 0 10px">'+Math.round(r.bytes/1048576)+'MB · 约'+Math.round((r.duration||0)/60)+'分钟 · '+(blob?'✓ 已离线缓存':'未缓存')+'</p>'+
+        '<div id="vdProgress" class="progress" hidden><i style="width:0%"></i></div>'+
+        '<p class="muted" id="vdMsg" style="font-size:12px"></p>'+
+        '<div class="btn-row" style="margin-bottom:10px">'+
+        '<label class="btn sm" style="position:relative;overflow:hidden">从手机文件导入<input type="file" id="vdFile" accept="video/*" style="position:absolute;left:0;top:0;opacity:0;width:100%;height:100%"></label>'+
+        (remoteUrl&&!blob?'<button class="btn sm emerald" id="vdDl">下载并缓存本节</button>':'')+
+        (blob?'<button class="btn sm ghost" id="vdDel">删除缓存</button>':'')+
+        '<button class="btn sm ghost" id="vdPlay">播放</button></div>');
+      $('#mClose').onclick=closeModal;
+      var pEl=$('#vdProgress'), msg=$('#vdMsg');
+      function prog(done,total){
+        pEl.hidden=false;
+        var pct=total?Math.min(100,Math.round(done/total*100)):0;
+        $('i',pEl).style.width=pct+'%';
+        msg.textContent='正在保存 '+pct+'%';
+      }
+      $('#vdFile').onchange=function(){
+        var f=this.files&&this.files[0]; if(!f) return;
+        msg.textContent='正在读取本地文件…';
+        window.VideoStore.importFile(id,f,prog).then(function(){
+          closeModal(); showVideoDetail(id); toast('视频已导入到本机缓存');
+        }).catch(function(e){ msg.textContent='导入失败：'+e.message; });
+      };
+      if($('#vdDl')) $('#vdDl').onclick=function(){
+        msg.textContent='开始下载…';
+        window.VideoStore.download(id,remoteUrl,prog).then(function(){
+          closeModal(); showVideoDetail(id); toast('已缓存，随时可离线播放');
+        }).catch(function(e){ msg.textContent='下载失败：'+e.message+'（检查地址或网络）'; });
+      };
+      if($('#vdDel')) $('#vdDel').onclick=function(){
+        if(!confirm('删除本节离线缓存？')) return;
+        window.VideoStore.remove(id).then(function(){ closeModal(); showVideoDetail(id); toast('已删除'); });
+      };
+      $('#vdPlay').onclick=function(){
+        if(!blob && !remoteUrl){ toast('请先导入视频文件，或设置视频服务器地址'); return; }
+        closeModal(); showResource(id);
+      };
+    }
+  }
   function showResource(id, highlight){
     var r=getResource(id); if(!r) return;
     if(r.type==='video'){
-      var vf='data/video/'+r.videoFile.split('/').pop();
+      resolveVideo(r).then(function(v){
+        if(!v.local && (!v.url || v.url.indexOf('data/video/')===0 && !window.VideoStore.baseUrl() && !window.__VIDEO_BUNDLED__)){
+          toast('暂无内置视频，请先导入或设置视频地址'); showVideoManager(); return;
+        }
+        var vf=v.url;
       var dur=r.duration?(' · 约'+Math.round(r.duration/60)+'分钟'):'';
       var prog=(state.videoProgress||{})[r.id]||{};
       var speeds=[0.75,1,1.25,1.5,1.75,2,2.5,3], curSpeed=prog.speed||state.settings.speed||1;
       openModal('<h3>'+esc(r.name)+' <span class="close" id="mClose">×</span></h3>'+
-        '<p class="muted" style="margin:-6px 0 10px">内置视频'+dur+' · '+Math.round(r.bytes/1048576)+'MB · 离线可看 · 自动记忆进度</p>'+
+        '<p class="muted" style="margin:-6px 0 10px">'+(v.local?'本地缓存视频':(window.__VIDEO_BUNDLED__?'内置视频':'在线视频'))+dur+' · '+Math.round(r.bytes/1048576)+'MB · 自动记忆进度</p>'+
         '<div class="player-wrap"><video id="resVideo" controls playsinline preload="metadata" style="max-height:50vh" src="'+esc(vf)+'"></video></div>'+
         '<div class="player-panel"><div class="speed-row"><span class="sp-label">播放倍速</span>'+
         speeds.map(function(sp){return '<button class="speed-btn '+(sp===curSpeed?'on':'')+'" data-speed="'+sp+'">'+sp+'×</button>';}).join('')+'</div>'+
@@ -833,6 +945,7 @@
         $$('[data-seek]',modal).forEach(function(x){ x.onclick=function(){ v.currentTime=parseFloat(x.dataset.seek); v.play(); }; });
         $$('[data-delvn]',modal).forEach(function(x){ x.onclick=b.onclick; }); toast('已删除');
       }; });
+        });
       return;
     }
     openModal('<h3>'+esc(r.name)+' <span class="close" id="mClose">×</span></h3>'+
@@ -1164,6 +1277,7 @@
       {go:'me',ico:'◉',name:'成绩与备份',sub:'模考·设置'},
       {go:'cards',ico:'▮',name:'背诵卡片',sub:'自测记忆'},
       {go:'review',ico:'⟳',name:'间隔复习',sub:'今日待复习'},
+      {go:'videoMgr',ico:'▶',name:'视频按需获取',sub:'导入/缓存'},
       {act:'import',ico:'＋',name:'导入题目',sub:'JSON/TXT'}
     ];
     var html='<div class="section-title"><h3>更多功能</h3></div><div class="more-grid">'+
@@ -1252,7 +1366,7 @@
       '<div class="btn-row"><button class="btn emerald sm" id="exportData">导出备份</button><button class="btn ghost sm" id="importData">恢复备份</button></div>'+
       '<input type="file" id="backupFile" accept=".json" hidden></div>';
     html+='<button class="btn block danger" id="resetAll">清空所有数据</button>';
-    html+='<div class="muted" style="text-align:center;margin-top:16px">研师工作台 v3.0 · 数据保存在本机</div>';
+    html+='<div class="muted" style="text-align:center;margin-top:16px">研师工作台 v3.0 · '+(window.__VIDEO_BUNDLED__?'全量版（含内置视频）':'轻量版（视频按需获取）')+' · 数据保存在本机</div>';
     main.innerHTML=html;
 
     $('#addScore').onclick=function(){
@@ -1319,6 +1433,18 @@
   S.save();
   render(); // 秒开骨架
 
+  // 首屏时探测内置视频，决定标签显示（全量版/轻量版）
+  (function(){
+    var first=DL.manifest().filter(function(r){return r.type==='video';})[0];
+    if(!first||!first.videoFile) return;
+    try{
+      var x=new XMLHttpRequest();
+      x.open('HEAD','data/video/'+first.videoFile.split('/').pop(),true);
+      x.onload=function(){ window.__VIDEO_BUNDLED__=(x.status===200||x.status===206||x.status===0); window.__VIDEO_PROBED__=true; if(currentTab==='home'||currentTab==='me') render(); };
+      x.onerror=function(){ window.__VIDEO_BUNDLED__=false; window.__VIDEO_PROBED__=true; };
+      x.send(null);
+    }catch(e){}
+  })();
   DL.ready(function(){ dataReady=true; render(); });
   setTimeout(function(){ if(!dataReady){ dataReady=true; render(); } },4000);
 

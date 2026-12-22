@@ -69,6 +69,10 @@
     return Promise.all([window.DataLoader.questions(), window.DataLoader.texts()]);
   };
 
+  // 内置视频探测由 app.js 的 resolveVideo 在需要时执行（避免与首屏渲染竞态）
+  window.__VIDEO_BUNDLED__ = false;
+  window.__VIDEO_PROBED__ = false;
+
   // 后台静默预热题库与文本，首屏渲染不被阻塞
   setTimeout(function(){ window.DataLoader.preloadCore().then(fireReady, fireReady); }, 300);
 })();
